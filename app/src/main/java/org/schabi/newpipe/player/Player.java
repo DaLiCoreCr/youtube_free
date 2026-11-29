@@ -1900,6 +1900,9 @@ public final class Player implements PlaybackListener, Listener {
         // Save current position. It will help to restore this position once a user
         // wants to play prev or next stream from the queue
         playQueue.setRecovery(playQueue.getIndex(), simpleExoPlayer.getContentPosition());
+        // youtube_free: recordar cola y posicion para retomar al reabrir la app
+        org.schabi.newpipe.util.QueueStore.save(context, playQueue,
+                simpleExoPlayer.getContentPosition(), playerType == PlayerType.AUDIO);
         saveStreamProgressState(simpleExoPlayer.getCurrentPosition());
     }
 

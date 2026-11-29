@@ -271,7 +271,7 @@ public final class VideoDetailFragment
                 && isAutoplayEnabled()
                 && playerUi.isEmpty())) {
             autoPlayEnabled = true; // forcefully start playing
-            openVideoPlayerAutoFullscreen();
+            openVideoPlayerOrMusicMode();
         }
         updateOverlayPlayQueueButtonVisibility();
     }
@@ -879,7 +879,7 @@ public final class VideoDetailFragment
                         }
 
                         if (isAutoplayEnabled() || forceFullscreen) {
-                            openVideoPlayerAutoFullscreen();
+                            openVideoPlayerOrMusicMode();
                         }
                     }
                 }, throwable -> showError(new ErrorInfo(throwable, UserAction.REQUESTED_STREAM,
@@ -1145,6 +1145,18 @@ public final class VideoDetailFragment
      * hence preventing it from going directly fullscreen.
      * {@code forceFullscreen} is reset to {@code false} after this call.
      */
+    private void openVideoPlayerOrMusicMode() {
+        // youtube_free: con el "modo musica" se reproduce solo el audio en segundo plano.
+        // Tocar la miniatura sigue abriendo el video normal.
+        final boolean musicMode = PreferenceManager.getDefaultSharedPreferences(activity)
+                .getBoolean(getString(R.string.music_mode_key), true);
+        if (musicMode && !forceFullscreen) {
+            openBackgroundPlayer(false);
+        } else {
+            openVideoPlayerAutoFullscreen();
+        }
+    }
+
     public void openVideoPlayerAutoFullscreen() {
         openVideoPlayer(forceFullscreen
                 || PlayerHelper.isStartMainPlayerFullscreenEnabled(requireContext()));

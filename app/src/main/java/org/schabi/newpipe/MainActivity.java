@@ -513,11 +513,39 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private static boolean resumeOffered = false;
+
+    /** youtube_free: ofrece retomar la cola guardada, una sola vez por apertura de la app. */
+    private void offerResumeSavedQueue() {
+        if (resumeOffered) {
+            return;
+        }
+        resumeOffered = true;
+        final org.schabi.newpipe.util.QueueStore.Saved saved =
+                org.schabi.newpipe.util.QueueStore.load(this);
+        if (saved == null) {
+            return;
+        }
+        com.google.android.material.snackbar.Snackbar
+                .make(findViewById(android.R.id.content),
+                        "Retomar: " + saved.title,
+                        15000)
+                .setAction("Retomar", v -> {
+                    if (saved.audioOnly) {
+                        NavigationHelper.playOnBackgroundPlayer(this, saved.queue, true);
+                    } else {
+                        NavigationHelper.playOnMainPlayer(this, saved.queue, false);
+                    }
+                })
+                .show();
+    }
+
     @Override
     protected void onResume() {
         // Change the date format to match the selected language on resume
         Localization.initPrettyTime(Localization.resolvePrettyTime());
         super.onResume();
+        offerResumeSavedQueue();
 
         // Close drawer on return, and don't show animation,
         // so it looks like the drawer isn't open when the user returns to MainActivity
