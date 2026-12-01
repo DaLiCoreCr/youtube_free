@@ -1,5 +1,5 @@
 <#
-  youtube_free - actualiza y recompila los dos APK (celular y TV).
+  Play Music Free - actualiza y recompila los dos APK (celular y TV).
 
   Uso (desde esta carpeta):
     .\actualizar.ps1              # actualiza celular y TV
@@ -94,8 +94,8 @@ if ($Solo -in 'todo', 'celular') {
     $np = Join-Path $raiz 'newpipe'
     if (-not $SinActualizar) { Actualizar-Repo $np 'celular/NewPipe' }
     Compilar $np $jdk21.FullName @('assembleDebug') 'celular/NewPipe'
-    Copy-Item (Join-Path $np 'app\build\outputs\apk\debug\app-debug.apk') (Join-Path $apk 'youtube_free.apk') -Force
-    $resumen += 'apk\youtube_free.apk (celular)'
+    Copy-Item (Join-Path $np 'app\build\outputs\apk\debug\app-debug.apk') (Join-Path $apk 'play_music_free.apk') -Force
+    $resumen += 'apk\play_music_free.apk (celular)'
 }
 
 if ($Solo -in 'todo', 'tv') {
@@ -104,11 +104,11 @@ if ($Solo -in 'todo', 'tv') {
     Compilar $st $jdk17.FullName @(':smarttubetv:assembleStstableDebug') 'tv/SmartTube'
     $salida = Get-ChildItem (Join-Path $st 'smarttubetv\build\outputs\apk\ststable\debug') -Filter '*universal.apk' |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1
-    Copy-Item $salida.FullName (Join-Path $apk 'youtube_free_tv.apk') -Force
-    $resumen += 'apk\youtube_free_tv.apk (TV)'
+    Copy-Item $salida.FullName (Join-Path $apk 'play_music_free_tv.apk') -Force
+    $resumen += 'apk\play_music_free_tv.apk (TV)'
 }
 
 Write-Host ''
 Write-Host 'Listo. APK generados:' -ForegroundColor Green
 $resumen | ForEach-Object { Write-Host "  $raiz\$_" }
-Write-Host 'Instalar en el celular:  adb install -r apk\youtube_free.apk'
+Write-Host 'Instalar en el celular:  adb install -r apk\play_music_free.apk'

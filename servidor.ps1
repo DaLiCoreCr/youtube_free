@@ -1,5 +1,5 @@
 <#
-  youtube_free - sirve la carpeta apk\ en tu red WiFi para instalar y actualizar
+  Play Music Free - sirve la carpeta apk\ en tu red WiFi para instalar y actualizar
   desde el celular y la TV. Ctrl+C para detenerlo.
 
   Uso:  .\servidor.ps1            (puerto 8000)
