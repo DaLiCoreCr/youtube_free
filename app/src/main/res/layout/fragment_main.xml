@@ -9,7 +9,7 @@
         android:id="@+id/main_tab_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_alignParentTop="true"
+        android:layout_alignParentBottom="true"
         android:background="?attr/colorPrimary"
         app:tabRippleColor="@color/white"
         app:tabIconTint="@color/white"
@@ -17,10 +17,16 @@
         app:tabGravity="fill"
         app:tabMinWidth="60dp" />
 
+    <FrameLayout
+        android:id="@+id/mini_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_above="@id/main_tab_layout" />
+
     <androidx.viewpager.widget.ViewPager
         android:id="@+id/pager"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@id/main_tab_layout" />
+        android:layout_above="@id/mini_container" />
 
 </RelativeLayout>

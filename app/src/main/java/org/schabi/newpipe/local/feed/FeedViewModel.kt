@@ -20,6 +20,7 @@ import org.schabi.newpipe.App
 import org.schabi.newpipe.R
 import org.schabi.newpipe.database.feed.model.FeedGroupEntity
 import org.schabi.newpipe.database.stream.StreamWithState
+import org.schabi.newpipe.extractor.stream.StreamType
 import org.schabi.newpipe.local.feed.item.StreamItem
 import org.schabi.newpipe.local.feed.service.FeedEventManager
 import org.schabi.newpipe.local.feed.service.FeedEventManager.Event.ErrorResultEvent
@@ -83,6 +84,7 @@ class FeedViewModel(
                 feedDatabaseManager
                     .getStreams(groupId, showPlayedItems, showPartiallyPlayedItems, showFutureItems)
                     .blockingGet(arrayListOf())
+                    .filterNot { isLiveOrShort(it) }
             } else {
                 arrayListOf()
             }
@@ -154,6 +156,14 @@ class FeedViewModel(
     fun getShowFutureItemsFromPreferences() = getShowFutureItemsFromPreferences(application)
 
     companion object {
+        // youtube_free: ocultar en vivo y Shorts (60 s o menos) del feed
+        private fun isLiveOrShort(item: StreamWithState): Boolean {
+            val s = item.stream
+            return s.streamType == StreamType.LIVE_STREAM ||
+                s.streamType == StreamType.AUDIO_LIVE_STREAM ||
+                (s.duration in 1..60)
+        }
+
         private fun getShowPlayedItemsFromPreferences(context: Context) = PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(context.getString(R.string.feed_show_watched_items_key), true)
 

@@ -54,6 +54,16 @@ public final class PlayerHolder {
                 .flatMap(s -> Optional.ofNullable(s.getPlayer()));
     }
 
+    @Nullable
+    public Player getPlayerOrNull() {
+        return getPlayer().orElse(null);
+    }
+
+    @Nullable
+    public PlayQueue getCurrentQueue() {
+        return getPlayQueue().orElse(null);
+    }
+
     private Optional<PlayQueue> getPlayQueue() {
         // player play queue might be null e.g. while player is starting
         return getPlayer().flatMap(p -> Optional.ofNullable(p.getPlayQueue()));

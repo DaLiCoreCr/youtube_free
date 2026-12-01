@@ -103,6 +103,11 @@ public final class NewPipeSettings {
     }
 
     public static boolean useStorageAccessFramework(final Context context) {
+        // youtube_free: las descargas van a una carpeta propia creada sola (sin elegir
+        // carpetas), asi que no se usa el selector de carpetas de Android.
+        if (true) {
+            return false;
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             return true;
         } else if (DeviceUtils.isFireTv()) {

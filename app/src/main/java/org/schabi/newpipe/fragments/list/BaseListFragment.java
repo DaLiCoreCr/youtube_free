@@ -374,6 +374,14 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
     }
 
     private void onStreamSelected(final StreamInfoItem selectedItem) {
+        // youtube_free: buscando con un video en curso, tocar un resultado lo agrega a la cola
+        if (this instanceof org.schabi.newpipe.fragments.list.search.SearchFragment
+                && org.schabi.newpipe.player.helper.PlayerHolder.getInstance().isPlayQueueReady()
+                && org.schabi.newpipe.player.helper.PlayerHolder.getInstance().isPlaying()) {
+            NavigationHelper.enqueueOnPlayer(requireContext(),
+                    new org.schabi.newpipe.player.playqueue.SinglePlayQueue(selectedItem));
+            return;
+        }
         onItemSelected(selectedItem);
         NavigationHelper.openVideoDetailFragment(requireContext(), getFM(),
                 selectedItem.getServiceId(), selectedItem.getUrl(), selectedItem.getName(),

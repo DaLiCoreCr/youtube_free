@@ -28,6 +28,10 @@ public final class PermissionHelper {
     private PermissionHelper() { }
 
     public static boolean checkStoragePermissions(final Activity activity, final int requestCode) {
+        // youtube_free: la carpeta de descargas la prepara CarpetaDescargas
+        if (true) {
+            return true;
+        }
         if (NewPipeSettings.useStorageAccessFramework(activity)) {
             return true; // Storage permissions are not needed for SAF
         }

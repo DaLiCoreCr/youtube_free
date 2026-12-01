@@ -186,21 +186,58 @@ public final class PlayerHelper {
             return null;
         }
 
-        if (relatedItems.get(0) instanceof StreamInfoItem
-                && !urls.contains(relatedItems.get(0).getUrl())) {
-            return getAutoQueuedSinglePlayQueue((StreamInfoItem) relatedItems.get(0));
+        // youtube_free: variedad. Se evita repetir el artista que suena (y los ultimos 3 de la
+        // cola) y se elige al azar entre los relacionados mas parecidos (los primeros de la
+        // lista de YouTube), asi pasa de Camilo a otro artista del mismo genero.
+        final List<String> evitar = new ArrayList<>();
+        evitar.add(normalizarArtista(info.getUploaderName()));
+        for (int i = Math.max(0, existingItems.size() - 3); i < existingItems.size(); i++) {
+            evitar.add(normalizarArtista(existingItems.get(i).getUploader()));
         }
+        evitar.removeIf(s -> s.length() < 3);
 
-        final List<StreamInfoItem> autoQueueItems = new ArrayList<>();
+        final List<StreamInfoItem> otros = new ArrayList<>();
+        final List<StreamInfoItem> todos = new ArrayList<>();
         for (final InfoItem item : relatedItems) {
-            if (item instanceof StreamInfoItem && !urls.contains(item.getUrl())) {
-                autoQueueItems.add((StreamInfoItem) item);
+            if (!(item instanceof StreamInfoItem) || urls.contains(item.getUrl())) {
+                continue;
+            }
+            final StreamInfoItem s = (StreamInfoItem) item;
+            todos.add(s);
+            if (!esDeArtista(s, evitar)) {
+                otros.add(s);
             }
         }
 
-        Collections.shuffle(autoQueueItems);
-        return autoQueueItems.isEmpty()
-                ? null : getAutoQueuedSinglePlayQueue(autoQueueItems.get(0));
+        final List<StreamInfoItem> pool = otros.isEmpty() ? todos : otros;
+        if (pool.isEmpty()) {
+            return null;
+        }
+        final List<StreamInfoItem> candidatos = new ArrayList<>(pool.subList(0,
+                Math.min(pool.size(), 8)));
+        Collections.shuffle(candidatos);
+        return getAutoQueuedSinglePlayQueue(candidatos.get(0));
+    }
+
+    private static String normalizarArtista(@Nullable final String s) {
+        if (s == null) {
+            return "";
+        }
+        return s.toLowerCase(Locale.ROOT)
+                .replace("vevo", "").replace("official", "").replace("oficial", "")
+                .replace("topic", "").replaceAll("[^\\p{L}\\p{N}]+", "");
+    }
+
+    private static boolean esDeArtista(final StreamInfoItem s, final List<String> artistas) {
+        final String canal = normalizarArtista(s.getUploaderName());
+        final String titulo = normalizarArtista(s.getName());
+        for (final String a : artistas) {
+            if (canal.equals(a) || canal.contains(a) || a.contains(canal) && canal.length() >= 3
+                    || titulo.contains(a)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // endregion

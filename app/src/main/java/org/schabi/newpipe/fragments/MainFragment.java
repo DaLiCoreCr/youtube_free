@@ -90,7 +90,7 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
         youtubeRestrictedModeEnabledKey = getString(R.string.youtube_restricted_mode_enabled);
         youtubeRestrictedModeEnabled = prefs.getBoolean(youtubeRestrictedModeEnabledKey, false);
         mainTabsPositionKey = getString(R.string.main_tabs_position_key);
-        mainTabsPositionBottom = prefs.getBoolean(mainTabsPositionKey, false);
+        mainTabsPositionBottom = prefs.getBoolean(mainTabsPositionKey, true);
     }
 
     @Override
@@ -111,6 +111,8 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
 
         setupTabs();
         updateTabLayoutPosition();
+        org.schabi.newpipe.recomendaciones.MiniReproductor.instalar(activity,
+                binding.miniContainer);
     }
 
     @Override
@@ -124,7 +126,7 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
             setupTabs();
         }
 
-        final boolean newMainTabsPosition = prefs.getBoolean(mainTabsPositionKey, false);
+        final boolean newMainTabsPosition = prefs.getBoolean(mainTabsPositionKey, true);
         if (mainTabsPositionBottom != newMainTabsPosition) {
             mainTabsPositionBottom = newMainTabsPosition;
             updateTabLayoutPosition();
@@ -170,6 +172,12 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
     @Override
     public boolean onOptionsItemSelected(final MenuItem item) {
         if (item.getItemId() == R.id.action_search) {
+            // youtube_free: con un video en curso, la busqueda abre un panel a la derecha
+            // busqueda a pantalla completa (teclado, microfono y sugerencias de YouTube)
+            org.schabi.newpipe.recomendaciones.PanelBusqueda.mostrar(activity);
+            if (true) {
+                return true;
+            }
             try {
                 NavigationHelper.openSearchFragment(getFM(),
                         ServiceHelper.getSelectedServiceId(activity), "");
@@ -236,7 +244,22 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
         tabParams.removeRule(bottom ? ALIGN_PARENT_TOP : ALIGN_PARENT_BOTTOM);
         tabParams.addRule(bottom ? ALIGN_PARENT_BOTTOM : ALIGN_PARENT_TOP);
         pagerParams.removeRule(bottom ? BELOW : ABOVE);
-        pagerParams.addRule(bottom ? ABOVE : BELOW, R.id.main_tab_layout);
+        pagerParams.addRule(bottom ? ABOVE : BELOW,
+                bottom ? R.id.mini_container : R.id.main_tab_layout);
+        // youtube_free: el mini reproductor va entre el contenido y las pestanas de abajo
+        final var miniParams = (RelativeLayout.LayoutParams) binding.miniContainer
+                .getLayoutParams();
+        miniParams.removeRule(bottom ? ALIGN_PARENT_BOTTOM : ABOVE);
+        if (bottom) {
+            miniParams.addRule(ABOVE, R.id.main_tab_layout);
+        } else {
+            miniParams.addRule(ALIGN_PARENT_BOTTOM);
+        }
+        binding.miniContainer.setLayoutParams(miniParams);
+        if (!bottom) {
+            pagerParams.removeRule(ABOVE);
+            pagerParams.addRule(ABOVE, R.id.mini_container);
+        }
         tabLayout.setSelectedTabIndicatorGravity(
                 bottom ? INDICATOR_GRAVITY_TOP : INDICATOR_GRAVITY_BOTTOM);
 

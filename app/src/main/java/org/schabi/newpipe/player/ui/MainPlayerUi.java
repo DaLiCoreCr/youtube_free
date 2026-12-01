@@ -99,6 +99,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     private StreamSegmentAdapter segmentAdapter;
     private boolean isQueueVisible = false;
     private boolean areSegmentsVisible = false;
+    private final org.schabi.newpipe.recomendaciones.SiguienteAviso siguienteAviso =
+            new org.schabi.newpipe.recomendaciones.SiguienteAviso();
 
     // fullscreen player
     private ItemTouchHelper itemTouchHelper;
@@ -424,6 +426,11 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                                  final int duration,
                                  final int bufferPercent) {
         super.onUpdateProgress(currentProgress, duration, bufferPercent);
+
+        if (binding.getRoot() instanceof android.view.ViewGroup) {
+            siguienteAviso.actualizar(player, (android.view.ViewGroup) binding.getRoot(),
+                    currentProgress, duration);
+        }
 
         if (areSegmentsVisible) {
             segmentAdapter.selectSegmentAt(getNearestStreamSegmentPosition(currentProgress));

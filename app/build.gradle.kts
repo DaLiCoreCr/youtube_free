@@ -41,7 +41,7 @@ configure<ApplicationExtension> {
 
     defaultConfig {
         applicationId = "com.fernando.youtubefree"
-        resValue("string", "app_name", "youtube_free")
+        resValue("string", "app_name", "Play Music Free")
         minSdk {
             version = release(NEWPIPE_VERSION_SDK_MIN)
         }

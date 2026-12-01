@@ -40,6 +40,7 @@ import org.schabi.newpipe.player.playqueue.PlayQueueItem
 import org.schabi.newpipe.util.ExtractorHelper
 
 class HistoryRecordManager(context: Context) {
+    private val appContext = context.applicationContext
 
     private val database = NewPipeDatabase.getInstance(context)
     private val streamTable = database.streamDAO()
@@ -122,6 +123,7 @@ class HistoryRecordManager(context: Context) {
         }
 
         val currentTime = OffsetDateTime.now(ZoneOffset.UTC)
+        org.schabi.newpipe.recomendaciones.TasteStore.record(appContext, info)
         return rxMaybe(Dispatchers.IO) {
             database.withWriteTransaction {
                 val streamId = streamTable.upsert(StreamEntity(info))

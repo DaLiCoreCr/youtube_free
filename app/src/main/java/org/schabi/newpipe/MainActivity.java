@@ -125,6 +125,7 @@ public class MainActivity extends AppCompatActivity {
     private static final int ITEM_ID_BOOKMARKS = -3;
     private static final int ITEM_ID_DOWNLOADS = -4;
     private static final int ITEM_ID_HISTORY = -5;
+    private static final int ITEM_ID_FIESTA = -6;
     private static final int ITEM_ID_SETTINGS = 0;
     private static final int ITEM_ID_DONATION = 1;
     private static final int ITEM_ID_ABOUT = 2;
@@ -178,6 +179,12 @@ public class MainActivity extends AppCompatActivity {
         }
 
         setSupportActionBar(toolbarLayoutBinding.toolbar);
+        if (getSupportActionBar() != null) {
+            // youtube_free: logo en la barra superior
+            getSupportActionBar().setLogo(R.drawable.ic_logo_free);
+            getSupportActionBar().setDisplayUseLogoEnabled(true);
+            getSupportActionBar().setDisplayShowHomeEnabled(true);
+        }
         try {
             setupDrawer();
         } catch (final Exception e) {
@@ -291,6 +298,10 @@ public class MainActivity extends AppCompatActivity {
         drawerLayoutBinding.navigation.getMenu()
                 .add(R.id.menu_tabs_group, ITEM_ID_HISTORY, ORDER, R.string.action_history)
                 .setIcon(R.drawable.ic_history);
+        // youtube_free: modo fiesta
+        drawerLayoutBinding.navigation.getMenu()
+                .add(R.id.menu_tabs_group, ITEM_ID_FIESTA, ORDER, "Modo fiesta")
+                .setIcon(R.drawable.ic_headset);
 
         //Kiosks
         final int currentServiceId = ServiceHelper.getSelectedServiceId(this);
@@ -367,6 +378,9 @@ public class MainActivity extends AppCompatActivity {
                 break;
             case ITEM_ID_HISTORY:
                 NavigationHelper.openStatisticFragment(getSupportFragmentManager());
+                break;
+            case ITEM_ID_FIESTA:
+                org.schabi.newpipe.recomendaciones.PanelBusqueda.mostrar(this, true);
                 break;
         }
     }
@@ -541,10 +555,21 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onActivityResult(final int requestCode, final int resultCode,
+                                    final Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        org.schabi.newpipe.recomendaciones.PanelBusqueda.resultadoVoz(requestCode, resultCode,
+                data);
+    }
+
+    @Override
     protected void onResume() {
         // Change the date format to match the selected language on resume
         Localization.initPrettyTime(Localization.resolvePrettyTime());
         super.onResume();
+        // youtube_free: carpeta de descargas automatica
+        org.schabi.newpipe.recomendaciones.CarpetaDescargas.preparar(this);
+        org.schabi.newpipe.recomendaciones.CarpetaDescargas.pedirPermisoSiHaceFalta(this);
         offerResumeSavedQueue();
 
         // Close drawer on return, and don't show animation,
