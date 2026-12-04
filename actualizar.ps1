@@ -98,7 +98,7 @@ if ($Solo -in 'todo', 'celular') {
     $resumen += 'apk\play_music_free.apk (celular)'
 }
 
-if ($Solo -in 'todo', 'tv') {
+if ($Solo -eq 'tv') { # SmartTube ya no se usa: la TV usa la app del celular
     $st = Join-Path $raiz 'smarttube'
     if (-not $SinActualizar) { Actualizar-Repo $st 'tv/SmartTube' }
     Compilar $st $jdk17.FullName @(':smarttubetv:assembleStstableDebug') 'tv/SmartTube'
