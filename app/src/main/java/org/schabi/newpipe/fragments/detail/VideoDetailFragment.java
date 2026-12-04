@@ -348,6 +348,17 @@ public final class VideoDetailFragment
         return binding.getRoot();
     }
 
+    // Muestra en el boton del temporizador los minutos que faltan.
+    private void actualizarEtiquetaSueno() {
+        if (binding == null || binding.overlaySleepButton == null) {
+            return;
+        }
+        binding.overlaySleepButton.setText(
+                org.schabi.newpipe.recomendaciones.MiniReproductor.etiquetaSueno());
+        binding.overlaySleepButton.removeCallbacks(this::actualizarEtiquetaSueno);
+        binding.overlaySleepButton.postDelayed(this::actualizarEtiquetaSueno, 5000);
+    }
+
     @Override
     public void onPause() {
         super.onPause();
@@ -544,6 +555,13 @@ public final class VideoDetailFragment
         binding.overlayButtonsLayout.setOnClickListener(overlayListener);
         binding.overlayCloseButton.setOnClickListener(v -> bottomSheetBehavior
                 .setState(BottomSheetBehavior.STATE_HIDDEN));
+        if (binding.overlaySleepButton != null) {
+            binding.overlaySleepButton.setOnClickListener(v -> {
+                org.schabi.newpipe.recomendaciones.MiniReproductor.dialogoSueno(requireContext());
+                actualizarEtiquetaSueno();
+            });
+            actualizarEtiquetaSueno();
+        }
         binding.overlayPlayQueueButton.setOnClickListener(v -> openPlayQueue(requireContext()));
         binding.overlayPlayPauseButton.setOnClickListener(v -> {
             if (playerIsNotStopped()) {

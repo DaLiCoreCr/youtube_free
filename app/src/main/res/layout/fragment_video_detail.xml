@@ -706,6 +706,16 @@
             android:theme="@style/ContrastTintTheme"
             tools:ignore="RtlHardcoded">
 
+            <TextView
+                android:id="@+id/overlay_sleep_button"
+                android:layout_width="44dp"
+                android:layout_height="match_parent"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:text="⏲"
+                android:textColor="@android:color/white"
+                android:textSize="20sp" />
+
             <ImageButton
                 android:id="@+id/overlay_play_queue_button"
                 android:layout_width="40dp"

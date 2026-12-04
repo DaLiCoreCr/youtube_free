@@ -348,6 +348,17 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
 
         String mimeType = resolveMimeType(mission);
 
+        // youtube_free: el audio suena en el reproductor propio, sin preguntar con que app abrirlo.
+        if (mimeType != null && mimeType.startsWith("audio/")) {
+            org.schabi.newpipe.recomendaciones.ReproductorLocal.reproducir(mContext,
+                java.util.Collections.singletonList(
+                    new org.schabi.newpipe.recomendaciones.ReproductorLocal.Pista(
+                        resolveShareableUri(mission), mission.storage.getName())), 0);
+            Toast.makeText(mContext, "Reproduciendo. Vuelve al inicio para ver el reproductor.",
+                Toast.LENGTH_LONG).show();
+            return;
+        }
+
         if (BuildConfig.DEBUG)
             Log.v(TAG, "Mime: " + mimeType + " package: " + BuildConfig.APPLICATION_ID + ".provider");
 

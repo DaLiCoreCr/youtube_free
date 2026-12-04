@@ -74,23 +74,7 @@ public final class MiniReproductor {
         final TextView sueno = boton(activity, "⏲");
         sueno.setTextSize(22);
         fila.addView(sueno, new LinearLayout.LayoutParams((int) (52 * d), (int) (52 * d)));
-        sueno.setOnClickListener(v -> new androidx.appcompat.app.AlertDialog.Builder(activity)
-                .setTitle("Temporizador para dormir")
-                .setItems(new CharSequence[]{"15 minutos", "30 minutos", "1 hora",
-                        "2 horas", "Desactivar"}, (dialogo, cual) -> {
-                            final long[] mins = {15, 30, 60, 120, 0};
-                            apagarEn = mins[cual] == 0 ? 0
-                                    : System.currentTimeMillis() + mins[cual] * 60_000L;
-                            RELOJ.removeCallbacks(PAUSAR);
-                            if (mins[cual] > 0) {
-                                RELOJ.postDelayed(PAUSAR, mins[cual] * 60_000L);
-                            }
-                            android.widget.Toast.makeText(activity, mins[cual] == 0
-                                    ? "Temporizador desactivado"
-                                    : "Se pausará en " + mins[cual] + " min",
-                                    android.widget.Toast.LENGTH_SHORT).show();
-                        })
-                .show());
+        sueno.setOnClickListener(v -> dialogoSueno(activity));
 
         final TextView pausa = boton(activity, "⏸");
         final TextView siguiente = boton(activity, "⏭");
@@ -149,7 +133,8 @@ public final class MiniReproductor {
             } else {
                 sueno.setText("⏲");
             }
-            if (f == null) {
+            if (f == null || (!f.local && hayBarraDeVideo(activity))) {
+                // Con un video abierto NewPipe ya muestra su propia barra abajo: no duplicar.
                 caja.setVisibility(View.GONE);
             } else {
                 caja.setVisibility(View.VISIBLE);
@@ -181,6 +166,43 @@ public final class MiniReproductor {
         if (caja.isAttachedToWindow()) {
             handler.post(tarea[0]);
         }
+    }
+
+    // Dialogo del temporizador para dormir (lo usan la barra de musica y la de video).
+    public static void dialogoSueno(final android.content.Context activity) {
+        new androidx.appcompat.app.AlertDialog.Builder(activity)
+                .setTitle("Temporizador para dormir")
+                .setItems(new CharSequence[]{"15 minutos", "30 minutos", "1 hora",
+                        "2 horas", "Desactivar"}, (dialogo, cual) -> {
+                            final long[] mins = {15, 30, 60, 120, 0};
+                            apagarEn = mins[cual] == 0 ? 0
+                                    : System.currentTimeMillis() + mins[cual] * 60_000L;
+                            RELOJ.removeCallbacks(PAUSAR);
+                            if (mins[cual] > 0) {
+                                RELOJ.postDelayed(PAUSAR, mins[cual] * 60_000L);
+                            }
+                            android.widget.Toast.makeText(activity, mins[cual] == 0
+                                    ? "Temporizador desactivado"
+                                    : "Se pausará en " + mins[cual] + " min",
+                                    android.widget.Toast.LENGTH_SHORT).show();
+                        })
+                .show();
+    }
+
+    // "⏲" o "⏲N" con los minutos que faltan.
+    public static String etiquetaSueno() {
+        if (apagarEn <= 0) {
+            return "⏲";
+        }
+        return "⏲" + (Math.max(0, apagarEn - System.currentTimeMillis()) / 60_000 + 1);
+    }
+
+    private static boolean hayBarraDeVideo(final AppCompatActivity activity) {
+        final View holder = activity.findViewById(org.schabi.newpipe.R.id.fragment_player_holder);
+        return holder != null
+                && com.google.android.material.bottomsheet.BottomSheetBehavior.from(holder)
+                        .getState() != com.google.android.material.bottomsheet.BottomSheetBehavior
+                        .STATE_HIDDEN;
     }
 
     private static TextView texto(final AppCompatActivity a, final int sp, final String color) {
