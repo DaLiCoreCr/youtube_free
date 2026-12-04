@@ -27,19 +27,14 @@ public class AboutSimpleSettingsPresenter extends BasePresenter<Void> {
     }
 
     public void show() {
-        String mainTitle = String.format("%s %s",
-                getContext().getString(R.string.app_name) + " MOD",
-                AppInfoHelpers.getAppVersionName(getContext()));
-
         AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
 
-        appendAutoUpdateSwitch(settingsPresenter);
+        // youtube_free: solo la version.
+        java.util.List<OptionItem> version = new java.util.ArrayList<>();
+        version.add(UiOptionItem.from("Versión " + AppInfoHelpers.getAppVersionName(getContext())));
+        settingsPresenter.appendStringsCategory("Play Music Free", version);
 
-        appendUpdateCheckButton(settingsPresenter);
-
-        appendInstallBridge(settingsPresenter);
-
-        settingsPresenter.showDialog(mainTitle);
+        settingsPresenter.showDialog(getContext().getString(R.string.app_name));
     }
 
     private void appendAutoUpdateSwitch(AppDialogPresenter settingsPresenter) {

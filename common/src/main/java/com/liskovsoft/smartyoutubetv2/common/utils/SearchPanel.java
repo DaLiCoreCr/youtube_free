@@ -99,6 +99,13 @@ public final class SearchPanel {
         final TextView tabCola = button(activity, "Fiesta", d);
         tabs.addView(tabBuscar);
         tabs.addView(tabCola);
+        final TextView tabModo = button(activity,
+                ModoRelacionados.etiqueta(activity), d);
+        tabModo.setOnClickListener(v -> {
+            ModoRelacionados.alternar(activity);
+            tabModo.setText(ModoRelacionados.etiqueta(activity));
+        });
+        tabs.addView(tabModo);
         panel.addView(tabs);
 
         final LinearLayout actions = new LinearLayout(activity);
@@ -388,6 +395,7 @@ public final class SearchPanel {
         list.setOnKeyListener(closeOnBack);
         tabBuscar.setOnKeyListener(closeOnBack);
         tabCola.setOnKeyListener(closeOnBack);
+        tabModo.setOnKeyListener(closeOnBack);
         mic.setOnKeyListener(closeOnBack);
         btnPlay.setOnKeyListener(closeOnBack);
         btnShuffle.setOnKeyListener(closeOnBack);

@@ -49,6 +49,7 @@ public class SuggestionsController extends BasePlayerController {
     private final List<String> mRecentAuthors = new ArrayList<>();
     private String mVarietyForId;
     private Video mVarietyPick;
+    private int mVarietyMode = -1;
     private int mFocusCount;
     private int mNextRetryCount;
     private List<ChapterItem> mChapters;
@@ -347,8 +348,29 @@ public class SuggestionsController extends BasePlayerController {
                 || current.hasPlaylist()) {
             return null;
         }
-        if (current.videoId.equals(mVarietyForId)) {
+        final int mode = com.liskovsoft.smartyoutubetv2.common.utils.ModoRelacionados.version();
+        if (current.videoId.equals(mVarietyForId) && mode == mVarietyMode) {
             return mVarietyPick;
+        }
+        mVarietyMode = mode;
+
+        if (!com.liskovsoft.smartyoutubetv2.common.utils.ModoRelacionados.aleatorio(getContext())) {
+            // Mismo artista: el primer relacionado del mismo canal que el actual.
+            List<String> mismo = new ArrayList<>();
+            mismo.add(normalizeArtist(current.getAuthor()));
+            mismo.removeIf(a -> a.length() < 3);
+            Video igual = null;
+            if (!mismo.isEmpty()) {
+                for (Video v : mRelatedPool) {
+                    if (!Helpers.equals(v.videoId, current.videoId) && isFromArtist(v, mismo)) {
+                        igual = v;
+                        break;
+                    }
+                }
+            }
+            mVarietyForId = current.videoId;
+            mVarietyPick = igual;
+            return igual;
         }
 
         List<String> avoid = new ArrayList<>(mRecentAuthors);

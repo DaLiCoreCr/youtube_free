@@ -36,29 +36,14 @@ public class AboutSettingsPresenter extends BasePresenter<Void> {
     }
 
     public void show() {
-        String mainTitle = String.format("%s %s",
-                getContext().getString(R.string.app_name),
-                AppInfoHelpers.getAppVersionName(getContext()));
+        String mainTitle = getContext().getString(R.string.app_name);
 
         AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
 
-        String country = LocaleUtility.getCurrentLocale(getContext()).getCountry();
-
-        appendUpdateCheckButton(settingsPresenter);
-
-        appendAutoUpdateSwitch(settingsPresenter);
-
-        appendUpdateChangelogButton(settingsPresenter);
-
-        appendUpdateSource(settingsPresenter);
-
-        appendInstallBridge(settingsPresenter);
-
-        if (!Helpers.equalsAny(country, "RU", "UA")) {
-            appendDonation(settingsPresenter);
-            appendFeedback(settingsPresenter);
-            appendLinks(settingsPresenter);
-        }
+        // youtube_free: solo la version (sin donaciones, enlaces ni busqueda de actualizaciones).
+        List<OptionItem> version = new ArrayList<>();
+        version.add(UiOptionItem.from("Versión " + AppInfoHelpers.getAppVersionName(getContext())));
+        settingsPresenter.appendStringsCategory("Play Music Free", version);
 
         settingsPresenter.showDialog(mainTitle);
     }

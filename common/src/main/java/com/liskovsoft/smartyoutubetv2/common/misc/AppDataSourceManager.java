@@ -70,10 +70,10 @@ public class AppDataSourceManager {
 
         if (Helpers.equalsAny(context.getPackageName(), Utils.KNOWN_PACKAGES)) {
             settingItems.add(new SettingsItem(
-                    context.getString(R.string.settings_about), () -> AboutSettingsPresenter.instance(context).show(), R.drawable.settings_about));
+                    "Versión", () -> AboutSettingsPresenter.instance(context).show(), R.drawable.settings_about));
         } else {
             settingItems.add(new SettingsItem(
-                    context.getString(R.string.settings_about), () -> AboutSimpleSettingsPresenter.instance(context).show(), R.drawable.settings_about));
+                    "Versión", () -> AboutSimpleSettingsPresenter.instance(context).show(), R.drawable.settings_about));
         }
 
         return settingItems;
