@@ -265,6 +265,30 @@ public class Playlist {
         return null;
     }
 
+    /**
+     * youtube_free: mezcla lo que viene despues de la cancion actual (o toda la lista si no hay actual).
+     */
+    public void shuffleAfterCurrent() {
+        int from = mCurrentIndex + 1;
+        if (from < 0 || from >= mPlaylist.size() - 1) {
+            return;
+        }
+        Collections.shuffle(mPlaylist.subList(from, mPlaylist.size()));
+    }
+
+    /**
+     * youtube_free: sube (delta -1) o baja (delta +1) un video, sin cruzar la cancion actual.
+     */
+    public void move(Video video, int delta) {
+        int index = mPlaylist.indexOf(video);
+        int target = index + delta;
+        if (index < 0 || target < 0 || target >= mPlaylist.size()
+                || index <= mCurrentIndex || target <= mCurrentIndex) {
+            return;
+        }
+        Collections.swap(mPlaylist, index, target);
+    }
+
     public void removeAllAfterCurrent() {
         if (mCurrentIndex == -1) {
             return;

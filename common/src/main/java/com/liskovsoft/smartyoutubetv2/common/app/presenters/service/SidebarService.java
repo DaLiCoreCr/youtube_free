@@ -304,6 +304,8 @@ public class SidebarService implements ProfileChangeListener {
 
         // Backward compatibility
         enableSection(MediaGroup.TYPE_SETTINGS, true);
+        // youtube_free: la cola (modo fiesta) siempre visible
+        enableSection(MediaGroup.TYPE_PLAYBACK_QUEUE, true);
 
         cleanupPinnedItems();
     }

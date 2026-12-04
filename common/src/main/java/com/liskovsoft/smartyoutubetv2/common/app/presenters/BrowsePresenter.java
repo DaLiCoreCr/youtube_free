@@ -266,8 +266,20 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         mSettingsGridMapping.put(MediaGroup.TYPE_SETTINGS, () -> mDataSourcePresenter.getSettingItems(getContext()));
     }
 
+    private static final String PARTY_ID = "youtube_free_fiesta";
+
     private void initLocalGridMapping() {
-        mLocalGridMappings.put(MediaGroup.TYPE_PLAYBACK_QUEUE, () -> Playlist.instance().getAllReversed());
+        mLocalGridMappings.put(MediaGroup.TYPE_PLAYBACK_QUEUE, () -> {
+            // youtube_free: primera tarjeta = entrada al modo fiesta
+            List<Video> all = new ArrayList<>();
+            Video party = new Video();
+            party.videoId = PARTY_ID;
+            party.title = "Modo fiesta";
+            party.secondTitle = "Armar la cola, mezclar y reproducir";
+            all.add(party);
+            all.addAll(Playlist.instance().getAllReversed());
+            return all;
+        });
         mLocalGridMappings.put(MediaGroup.TYPE_BLOCKED_CHANNELS, this::getBlockedChannels);
     }
 
@@ -303,7 +315,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         // clean up (profile changed etc)
         getView().removeAllSections();
 
-        int bootSectionId = getSidebarService().getBootSectionId();
+        // youtube_free: el inicio siempre es Musica
+        int bootSectionId = MediaGroup.TYPE_MUSIC;
 
         // Empty Home on first run fix. Switch to something non-empty.
         if (!getSignInService().isSigned() && VideoStateService.instance(getContext()).isEmpty()) {
@@ -432,6 +445,15 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     @Override
     public void onVideoItemClicked(Video item) {
         if (getContext() == null) {
+            return;
+        }
+
+        // youtube_free: tarjeta "Modo fiesta"
+        if (item != null && PARTY_ID.equals(item.videoId)) {
+            if (getContext() instanceof android.app.Activity) {
+                com.liskovsoft.smartyoutubetv2.common.utils.SearchPanel.show((android.app.Activity) getContext(),
+                        v -> PlaybackPresenter.instance(getContext()).openVideo(v), true);
+            }
             return;
         }
 

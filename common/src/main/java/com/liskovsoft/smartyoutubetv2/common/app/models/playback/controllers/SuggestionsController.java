@@ -44,6 +44,11 @@ public class SuggestionsController extends BasePlayerController {
     private ContentService mContentService;
     private BrowseProcessorManager mBrowseProcessor;
     private Video mNextSectionVideo;
+    // youtube_free: variedad de artistas al continuar solo
+    private final List<Video> mRelatedPool = new ArrayList<>();
+    private final List<String> mRecentAuthors = new ArrayList<>();
+    private String mVarietyForId;
+    private Video mVarietyPick;
     private int mFocusCount;
     private int mNextRetryCount;
     private List<ChapterItem> mChapters;
@@ -301,11 +306,79 @@ public class SuggestionsController extends BasePlayerController {
             result = Video.from(getVideo().nextMediaItem);
         } else if (mNextSectionVideo != null && !getVideo().isShuffled) {
             result = mNextSectionVideo;
+        } else if (getVarietyPick() != null) {
+            result = getVarietyPick();
         } else if (getVideo().nextMediaItem != null) {
             result = Video.from(getVideo().nextMediaItem);
         }
 
         return result;
+    }
+
+    private static String normalizeArtist(String s) {
+        if (s == null) {
+            return "";
+        }
+        return s.toLowerCase(java.util.Locale.ROOT)
+                .replace("vevo", "").replace("official", "").replace("oficial", "")
+                .replace("topic", "").replaceAll("[^\\p{L}\\p{N}]+", "");
+    }
+
+    private boolean isFromArtist(Video v, List<String> artists) {
+        String author = normalizeArtist(v.getAuthor());
+        String title = normalizeArtist(v.getTitle());
+        for (String a : artists) {
+            if (author.equals(a) || author.contains(a) || (author.length() >= 3 && a.contains(author))
+                    || title.contains(a)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * youtube_free: al terminar un video, en vez del primero sugerido (casi siempre el mismo artista)
+     * elige al azar entre los mas parecidos pero de otro artista. Se guarda la eleccion para que el
+     * titulo "siguiente" y la reproduccion coincidan.
+     */
+    private Video getVarietyPick() {
+        Video current = getVideo();
+        if (current == null || current.videoId == null || mRelatedPool.isEmpty()
+                || current.hasPlaylist()) {
+            return null;
+        }
+        if (current.videoId.equals(mVarietyForId)) {
+            return mVarietyPick;
+        }
+
+        List<String> avoid = new ArrayList<>(mRecentAuthors);
+        avoid.add(normalizeArtist(current.getAuthor()));
+        avoid.removeIf(a -> a.length() < 3);
+
+        List<Video> others = new ArrayList<>();
+        for (Video v : mRelatedPool) {
+            if (!Helpers.equals(v.videoId, current.videoId) && !isFromArtist(v, avoid)) {
+                others.add(v);
+            }
+        }
+
+        Video pick = null;
+        if (!others.isEmpty()) {
+            List<Video> candidates = new ArrayList<>(others.subList(0, Math.min(others.size(), 8)));
+            java.util.Collections.shuffle(candidates);
+            pick = candidates.get(0);
+        }
+
+        mVarietyForId = current.videoId;
+        mVarietyPick = pick;
+
+        String artist = normalizeArtist(current.getAuthor());
+        mRecentAuthors.remove(artist);
+        mRecentAuthors.add(artist);
+        while (mRecentAuthors.size() > 3) {
+            mRecentAuthors.remove(0);
+        }
+        return pick;
     }
 
     public Video getPrevious() {
@@ -383,6 +456,9 @@ public class SuggestionsController extends BasePlayerController {
         }
 
         getPlayer().clearSuggestions(); // clear previous videos
+        mRelatedPool.clear();
+        mVarietyForId = null;
+        mVarietyPick = null;
 
         appendChaptersIfNeeded(mediaItemMetadata);
 
@@ -424,6 +500,15 @@ public class SuggestionsController extends BasePlayerController {
                     videoGroup.setTitle(getContext().getString(R.string.suggestions));
                     if (getPlayerTweaksData().isSuggestionsHorizontallyScrolled()) {
                         videoGroup.setId(videoGroup.getTitle().hashCode()); // merge by the id
+                    }
+                }
+
+                if (mRelatedPool.isEmpty() && videoGroup.getVideos() != null) {
+                    for (Video v : videoGroup.getVideos()) {
+                        if (v != null && v.videoId != null && !v.isChannel()
+                                && !v.isChapter) {
+                            mRelatedPool.add(v);
+                        }
                     }
                 }
 

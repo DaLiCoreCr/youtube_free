@@ -5,6 +5,8 @@ import android.content.Context;
 import com.liskovsoft.mediaserviceinterfaces.ContentService;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.SearchOptions;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -101,6 +103,17 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
     @Override
     public void onVideoItemClicked(Video item) {
         if (getView() == null) {
+            return;
+        }
+
+        // youtube_free: buscando con un video en curso, el clic agrega a la cola sin detenerlo
+        if (item != null && item.hasVideo() &&
+                getSearchData().getTempBackgroundModeClass() == this.getClass() &&
+                getPlaybackPresenter().isRunningInBackground()) {
+            item.fromQueue = true;
+            Playlist.instance().add(item);
+            MessageHelpers.showMessage(getContext(), String.format("%s: %s",
+                    item.getAuthor(), getContext().getString(R.string.added_to_playback_queue)));
             return;
         }
 

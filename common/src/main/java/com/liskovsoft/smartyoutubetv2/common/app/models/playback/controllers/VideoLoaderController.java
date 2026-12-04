@@ -612,13 +612,28 @@ public class VideoLoaderController extends BasePlayerController {
         }
     }
 
+    // youtube_free: precarga la siguiente cancion una sola vez por video para que el cambio sea rapido
+    private String mPreloadedFor;
+
+    @Override
+    public void onTickle() {
+        super.onTickle();
+        preloadNextVideoIfNeeded();
+    }
+
     private void preloadNextVideoIfNeeded() {
-        if (isEmbedPlayer() || getPlayer() == null || getVideo() == null || getVideo().isLive) {
+        if (isEmbedPlayer() || getPlayer() == null || getVideo() == null || getVideo().isLive
+                || getVideo().videoId == null || getVideo().videoId.equals(mPreloadedFor)) {
             return;
         }
 
-        if (getPlayer().getDurationMs() - getPlayer().getPositionMs() < 50_000) {
-            MediaServiceManager.instance().loadFormatInfo(mSuggestionsController.getNext(), formatInfo -> {});
+        long duration = getPlayer().getDurationMs();
+        if (duration > 0 && duration - getPlayer().getPositionMs() < 50_000) {
+            Video next = mSuggestionsController.getNext();
+            if (next != null && next.videoId != null) {
+                mPreloadedFor = getVideo().videoId;
+                MediaServiceManager.instance().loadFormatInfo(next, formatInfo -> {});
+            }
         }
     }
 }

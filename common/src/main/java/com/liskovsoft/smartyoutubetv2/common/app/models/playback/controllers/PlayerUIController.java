@@ -534,6 +534,13 @@ public class PlayerUIController extends BasePlayerController {
     }
 
     private void onSearchClicked() {
+        // youtube_free: panel de busqueda a la derecha, sin detener el video
+        if (getActivity() != null) {
+            com.liskovsoft.smartyoutubetv2.common.utils.SearchPanel.show(getActivity(),
+                    item -> getMainController().onNewVideo(item));
+            return;
+        }
+
         startTempBackgroundMode(SearchPresenter.class);
         SearchPresenter.instance(getContext()).startSearch(null);
     }
