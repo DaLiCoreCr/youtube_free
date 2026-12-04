@@ -108,6 +108,18 @@
                 app:tint="@color/drawer_header_font_color"
                 tools:ignore="ContentDescription" />
         </LinearLayout>
+
+        <!-- youtube_free: leyenda del selector de servicio -->
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="16dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginRight="16dp"
+            android:layout_marginBottom="8dp"
+            android:text="@string/service_selector_hint"
+            android:textColor="@color/drawer_header_font_color"
+            android:textSize="11sp" />
     </LinearLayout>
 
     <Button

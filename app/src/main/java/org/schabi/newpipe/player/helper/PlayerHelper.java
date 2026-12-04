@@ -177,11 +177,18 @@ public final class PlayerHelper {
     @Nullable
     public static PlayQueue autoQueueOf(@NonNull final StreamInfo info,
                                         @NonNull final List<PlayQueueItem> existingItems) {
+        return autoQueueOf(info, info.getRelatedItems(), existingItems);
+    }
+
+    // youtube_free: igual, pero con la lista de relacionados ya ajustada al modo elegido
+    @Nullable
+    public static PlayQueue autoQueueOf(@NonNull final StreamInfo info,
+                                        @Nullable final List<InfoItem> relatedItems,
+                                        @NonNull final List<PlayQueueItem> existingItems) {
         final Set<String> urls = existingItems.stream()
                 .map(PlayQueueItem::getUrl)
                 .collect(Collectors.toUnmodifiableSet());
 
-        final List<InfoItem> relatedItems = info.getRelatedItems();
         if (Utils.isNullOrEmpty(relatedItems)) {
             return null;
         }

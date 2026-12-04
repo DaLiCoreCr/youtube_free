@@ -29,8 +29,6 @@ import net.newpipe.app.navigation.Navigator
 import net.newpipe.app.preview.ThemePreviewProvider
 import net.newpipe.app.screen.about.navigation.Page
 import net.newpipe.app.theme.currentServiceScheme
-import newpipe.shared.generated.resources.Res
-import newpipe.shared.generated.resources.title_activity_about
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -43,7 +41,7 @@ fun AboutScreen(navigator: Navigator = koinInject()) {
 
 @Composable
 fun AboutScreenContent(
-    pages: List<Page> = listOf(Page.ABOUT, Page.LICENSE),
+    pages: List<Page> = listOf(Page.ABOUT), // youtube_free: solo la version
     onNavigateUp: () -> Unit = {},
     serviceScheme: ColorScheme = currentServiceScheme(),
     onPageContent: @Composable (page: Page) -> Unit = { page ->
@@ -56,7 +54,7 @@ fun AboutScreenContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = stringResource(Res.string.title_activity_about),
+                title = "Versión",
                 onNavigateUp = onNavigateUp
             )
         }
@@ -69,7 +67,7 @@ fun AboutScreenContent(
             val pagerState = rememberPagerState { pages.size }
             val coroutineScope = rememberCoroutineScope()
 
-            SecondaryTabRow(
+            if (pages.size > 1) SecondaryTabRow(
                 modifier = Modifier.fillMaxWidth(),
                 containerColor = serviceScheme.primaryContainer,
                 indicator = {

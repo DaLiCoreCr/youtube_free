@@ -69,6 +69,13 @@ public class RelatedItemsFragment extends BaseListInfoFragment<InfoItem, Related
         super.onDestroyView();
     }
 
+    // youtube_free: vuelve a armar la lista al cambiar el modo (boton bajo el video)
+    public void recargar() {
+        if (getView() != null && relatedItemsInfo != null) {
+            startLoading(true);
+        }
+    }
+
     @Override
     protected Supplier<View> getListHeaderSupplier() {
         if (relatedItemsInfo == null || relatedItemsInfo.getRelatedItems() == null) {
@@ -100,7 +107,17 @@ public class RelatedItemsFragment extends BaseListInfoFragment<InfoItem, Related
 
     @Override
     protected Single<RelatedItemsInfo> loadResult(final boolean forceLoad) {
-        return Single.fromCallable(() -> relatedItemsInfo);
+        final android.content.Context ctx = requireContext().getApplicationContext();
+        return Single.fromCallable(() -> {
+            final RelatedItemsInfo base = relatedItemsInfo;
+            if (base != null && base.getOriginales() != null) {
+                base.setRelatedItems(new java.util.ArrayList<>(
+                        org.schabi.newpipe.recomendaciones.ModoRelacionados.calcular(ctx,
+                                base.getUrl(), base.getArtista(), base.getArtistaUrl(),
+                                base.getOriginales())));
+            }
+            return base;
+        });
     }
 
     @Override

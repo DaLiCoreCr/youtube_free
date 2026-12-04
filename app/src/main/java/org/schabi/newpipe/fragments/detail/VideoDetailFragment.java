@@ -88,6 +88,7 @@ import org.schabi.newpipe.fragments.EmptyFragment;
 import org.schabi.newpipe.fragments.MainFragment;
 import org.schabi.newpipe.fragments.list.comments.CommentsFragment;
 import org.schabi.newpipe.fragments.list.videos.RelatedItemsFragment;
+import org.schabi.newpipe.recomendaciones.ModoRelacionados;
 import org.schabi.newpipe.ktx.AnimationType;
 import org.schabi.newpipe.local.dialog.PlaylistDialog;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
@@ -503,6 +504,21 @@ public final class VideoDetailFragment
                         dialog -> dialog.show(getParentFragmentManager(), TAG)));
             }
         }));
+        // youtube_free: modo de "a continuacion": mis gustos (aleatorio) o solo el artista
+        if (binding.detailControlsMix != null) {
+            actualizarBotonMezcla();
+            binding.detailControlsMix.setOnClickListener(v -> {
+                ModoRelacionados.setMezclar(activity, !ModoRelacionados.mezclar(activity));
+                actualizarBotonMezcla();
+                final int pos = pageAdapter == null ? -1
+                        : pageAdapter.getItemPositionByTitle(RELATED_TAB_TAG);
+                final Fragment rel = pos < 0 ? null : pageAdapter.getItem(pos);
+                if (rel instanceof RelatedItemsFragment) {
+                    ((RelatedItemsFragment) rel).recargar();
+                }
+            });
+        }
+
         binding.detailControlsDownload.setOnClickListener(v -> {
             if (PermissionHelper.checkStoragePermissions(activity,
                     PermissionHelper.DOWNLOAD_DIALOG_REQUEST_CODE)) {
@@ -1022,6 +1038,16 @@ public final class VideoDetailFragment
                 }
             });
         }
+    }
+
+    private void actualizarBotonMezcla() {
+        final boolean mezclar = ModoRelacionados.mezclar(activity);
+        binding.detailControlsMix.setText(mezclar ? R.string.mix_on : R.string.mix_off);
+        final int color = mezclar
+                ? ThemeHelper.resolveColorFromAttr(activity, androidx.appcompat.R.attr.colorAccent)
+                : ThemeHelper.resolveColorFromAttr(activity, android.R.attr.textColorSecondary);
+        androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(
+                binding.detailControlsMix, android.content.res.ColorStateList.valueOf(color));
     }
 
     public void scrollToTop() {
@@ -2494,9 +2520,9 @@ public final class VideoDetailFragment
         }
         binding.overlayLayout.setAlpha(Math.min(MAX_OVERLAY_ALPHA, 1 - slideOffset));
         // These numbers are not special. They just do a cool transition
-        behavior.setTopAndBottomOffset(
-                (int) (-binding.detailThumbnailImageView.getHeight() * 2 * (1 - slideOffset) / 3));
-        appBar.requestLayout();
+        // youtube_free: el video ya no esta dentro del AppBar; se mueve todo el bloque
+        binding.detailPinnedWrapper.setTranslationY(
+                -binding.detailThumbnailImageView.getHeight() * 2 * (1 - slideOffset) / 3);
     }
 
     private void setOverlayElementsClickable(final boolean enable) {

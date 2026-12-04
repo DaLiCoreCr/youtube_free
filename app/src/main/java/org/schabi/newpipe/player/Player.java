@@ -1991,11 +1991,26 @@ public final class Player implements PlaybackListener, Listener {
             return;
         }
         // auto queue when starting playback on the last item when not repeating
-        final PlayQueue autoQueue = PlayerHelper.autoQueueOf(info,
-                playQueue.getStreams());
-        if (autoQueue != null) {
-            playQueue.append(autoQueue.getStreams());
-        }
+        // youtube_free: la lista depende del modo (artista / aleatorio de gustos), y hace red
+        final PlayQueue colaActual = playQueue;
+        streamItemDisposable.add(Single.fromCallable(() ->
+                        org.schabi.newpipe.recomendaciones.ModoRelacionados.calcular(context,
+                                info.getUrl(), info.getUploaderName(), info.getUploaderUrl(),
+                                new java.util.ArrayList<>(info.getRelatedItems())))
+                .subscribeOn(io.reactivex.rxjava3.schedulers.Schedulers.io())
+                .observeOn(io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+                        .mainThread())
+                .subscribe(lista -> {
+                    if (playQueue != colaActual
+                            || colaActual.getIndex() != colaActual.size() - 1) {
+                        return;
+                    }
+                    final PlayQueue autoQueue = PlayerHelper.autoQueueOf(info, lista,
+                            colaActual.getStreams());
+                    if (autoQueue != null) {
+                        colaActual.append(autoQueue.getStreams());
+                    }
+                }, e -> { }));
     }
 
     public void selectQueueItem(final PlayQueueItem item) {

@@ -72,7 +72,7 @@ fun AboutPage(shareHandler: ShareHandler = koinInject()) {
 
 @Composable
 fun AboutPageContent(
-    links: List<Link> = defaultLinks(),
+    links: List<Link> = emptyList(), // youtube_free: sin enlaces de NewPipe
     onOpenUrl: (url: String) -> Unit = {}
 ) {
     LazyColumn(
@@ -94,22 +94,13 @@ fun AboutPageContent(
                         .clip(CircleShape)
                         .background(color = logoBackground),
                     painter = painterResource(Res.drawable.ic_foreground),
-                    contentDescription = BuildConfig.APP_NAME
+                    contentDescription = null
                 )
                 Spacer(modifier = Modifier.height(spaceXSmall))
-                Text(
-                    text = BuildConfig.APP_NAME,
-                    style = MaterialTheme.typography.titleLarge,
-                    textAlign = TextAlign.Center
-                )
+                // youtube_free: solo la version, sin nombre ni descripcion de NewPipe
                 Text(
                     text = BuildConfig.VERSION_NAME,
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center
-                )
-                Text(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = stringResource(Res.string.app_description),
+                    style = MaterialTheme.typography.titleLarge,
                     textAlign = TextAlign.Center
                 )
             }
@@ -126,6 +117,7 @@ fun AboutPageContent(
 }
 
 @Composable
+@Suppress("unused")
 private fun defaultLinks() = listOf(
     Link(
         title = stringResource(Res.string.faq_title),

@@ -107,6 +107,15 @@ public final class PanelBusqueda {
         }
     }
 
+    // youtube_free: para el boton "atras" del telefono. true si habia un panel y lo cerro.
+    public static boolean cerrarSiAbierta() {
+        if (panel == null) {
+            return false;
+        }
+        ocultar();
+        return true;
+    }
+
     public static void ocultar() {
         if (accion != null) {
             accion.dispose();
@@ -218,20 +227,25 @@ public final class PanelBusqueda {
         entrada.setPadding((int) (18 * d), (int) (10 * d), (int) (18 * d), (int) (10 * d));
         final LinearLayout.LayoutParams lpEntrada = new LinearLayout.LayoutParams(0,
                 (int) (48 * d), 1f);
+        lpEntrada.setMargins((int) (6 * d), 0, (int) (6 * d), 0);
         filaEntrada.addView(entrada, lpEntrada);
 
         final TextView voz = iconoBoton(activity, "🎤", d);
         voz.setTextSize(22);
         filaEntrada.addView(voz, new LinearLayout.LayoutParams((int) (52 * d), (int) (48 * d)));
         caja.addView(filaEntrada);
+        caja.addView(new View(activity), new LinearLayout.LayoutParams(1, (int) (10 * d)));
 
         // Pestanas Buscar / Fiesta, siempre a la vista.
         final LinearLayout pestanas = new LinearLayout(activity);
         pestanas.setOrientation(LinearLayout.HORIZONTAL);
         final TextView pBuscar = boton(activity, "Buscar", d);
         final TextView pCola = boton(activity, "Fiesta (cola)", d);
-        pestanas.addView(pBuscar, new LinearLayout.LayoutParams(0, (int) (44 * d), 1f));
-        pestanas.addView(pCola, new LinearLayout.LayoutParams(0, (int) (44 * d), 1f));
+        final LinearLayout.LayoutParams lpPestana = new LinearLayout.LayoutParams(0,
+                (int) (44 * d), 1f);
+        lpPestana.setMargins((int) (4 * d), 0, (int) (4 * d), 0);
+        pestanas.addView(pBuscar, lpPestana);
+        pestanas.addView(pCola, new LinearLayout.LayoutParams(lpPestana));
         caja.addView(pestanas);
 
         // Acciones de la cola (solo en la pestana Fiesta); se pueden deslizar de lado.

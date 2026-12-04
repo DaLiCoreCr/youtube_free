@@ -907,5 +907,9 @@
     <string name="api23_requirement_dialog_blogpost">Blogpost</string>
     <string name="music_mode_title" translatable="false">Modo música</string>
     <string name="music_mode_summary" translatable="false">Al abrir un video se reproduce solo el audio en segundo plano. Toca la miniatura para ver el video.</string>
+    <string name="mix_toggle" translatable="false">Videos aleatorios o solo del mismo artista</string>
+    <string name="service_selector_hint" translatable="false">Toca para cambiar de servicio (YouTube, SoundCloud…). Para ti, gustos, Fiesta y Aleatorio solo funcionan con YouTube.</string>
+    <string name="mix_on" translatable="false">Aleatorio</string>
+    <string name="mix_off" translatable="false">Mismo artista</string>
     <string name="tab_para_ti">Para ti</string>
 </resources>

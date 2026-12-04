@@ -321,12 +321,9 @@ public class MainActivity extends AppCompatActivity {
         drawerLayoutBinding.navigation.getMenu()
                 .add(R.id.menu_options_about_group, ITEM_ID_SETTINGS, ORDER, R.string.settings)
                 .setIcon(R.drawable.ic_settings);
+        // youtube_free: sin "Donar" (uso solo en casa)
         drawerLayoutBinding.navigation.getMenu()
-                .add(R.id.menu_options_about_group, ITEM_ID_DONATION, ORDER,
-                        R.string.donation_title)
-                .setIcon(R.drawable.volunteer_activism_ic);
-        drawerLayoutBinding.navigation.getMenu()
-                .add(R.id.menu_options_about_group, ITEM_ID_ABOUT, ORDER, R.string.tab_about)
+                .add(R.id.menu_options_about_group, ITEM_ID_ABOUT, ORDER, "Versión")
                 .setIcon(R.drawable.ic_info_outline);
     }
 
@@ -570,6 +567,7 @@ public class MainActivity extends AppCompatActivity {
         // youtube_free: carpeta de descargas automatica
         org.schabi.newpipe.recomendaciones.CarpetaDescargas.preparar(this);
         org.schabi.newpipe.recomendaciones.CarpetaDescargas.pedirPermisoSiHaceFalta(this);
+        org.schabi.newpipe.recomendaciones.LimpiezaInstaladores.revisar(this);
         offerResumeSavedQueue();
 
         // Close drawer on return, and don't show animation,
@@ -651,6 +649,14 @@ public class MainActivity extends AppCompatActivity {
     public void onBackPressed() {
         if (DEBUG) {
             Log.d(TAG, "onBackPressed() called");
+        }
+
+        // youtube_free: las pantallas propias (fiesta, buscador, descargas, ahora suena) se
+        // cierran con "atras" y se vuelve a lo que habia debajo, en vez de salir de la app
+        if (org.schabi.newpipe.recomendaciones.PantallaSuena.cerrarSiAbierta()
+                || org.schabi.newpipe.recomendaciones.PantallaDescargas.cerrarSiAbierta()
+                || org.schabi.newpipe.recomendaciones.PanelBusqueda.cerrarSiAbierta()) {
+            return;
         }
 
         if (DeviceUtils.isTv(this)) {

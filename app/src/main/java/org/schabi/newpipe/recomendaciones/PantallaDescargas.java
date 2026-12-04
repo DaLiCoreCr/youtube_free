@@ -44,6 +44,15 @@ public final class PantallaDescargas {
 
     private PantallaDescargas() { }
 
+    // youtube_free: para el boton "atras" del telefono. true si estaba abierta y la cerro.
+    public static boolean cerrarSiAbierta() {
+        if (pantalla == null) {
+            return false;
+        }
+        cerrar();
+        return true;
+    }
+
     public static void cerrar() {
         if (carga != null) {
             carga.dispose();

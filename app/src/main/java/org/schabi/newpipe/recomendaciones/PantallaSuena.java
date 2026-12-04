@@ -34,6 +34,15 @@ public final class PantallaSuena {
 
     private PantallaSuena() { }
 
+    // youtube_free: para el boton "atras" del telefono. true si estaba abierta y la cerro.
+    public static boolean cerrarSiAbierta() {
+        if (pantalla == null) {
+            return false;
+        }
+        cerrar();
+        return true;
+    }
+
     public static void cerrar() {
         if (tarea != null) {
             HANDLER.removeCallbacks(tarea);

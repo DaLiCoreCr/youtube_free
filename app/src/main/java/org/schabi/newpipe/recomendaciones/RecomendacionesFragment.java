@@ -354,7 +354,7 @@ public class RecomendacionesFragment
         return Single.just(ListExtractor.InfoItemsPage.emptyPage());
     }
 
-    private static List<StreamInfoItem> armar(final Context ctx, @Nullable final String filtro)
+    static List<StreamInfoItem> armar(final Context ctx, @Nullable final String filtro)
             throws Exception {
         TasteStore taste = TasteStore.load(ctx);
         if (taste.isEmpty()) {
