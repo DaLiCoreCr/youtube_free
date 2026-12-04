@@ -112,13 +112,13 @@ public final class MiniReproductor {
 
         // Tocar o deslizar hacia arriba la barra abre la cola.
         final float[] inicioY = {0f};
-        fila.setOnClickListener(v -> PantallaSuena.mostrar(activity));
+        fila.setOnClickListener(v -> abrirVideo(activity));
         fila.setOnTouchListener((v, e) -> {
             if (e.getAction() == MotionEvent.ACTION_DOWN) {
                 inicioY[0] = e.getY();
             } else if (e.getAction() == MotionEvent.ACTION_UP
                     && inicioY[0] - e.getY() > 40 * d) {
-                PantallaSuena.mostrar(activity);
+                abrirVideo(activity);
                 return true;
             }
             return false;
@@ -190,6 +190,24 @@ public final class MiniReproductor {
         t.setSingleLine(true);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         return t;
+    }
+
+    // Tocar la barra vuelve a la pagina del video (video arriba, lista y scroll debajo).
+    // "Ahora suena" queda solo para la musica descargada o si no hay pagina de video abierta.
+    private static void abrirVideo(final AppCompatActivity activity) {
+        final Fuente f = Fuente.actual();
+        final View holder = activity.findViewById(org.schabi.newpipe.R.id.fragment_player_holder);
+        if (f != null && !f.local && holder != null) {
+            final com.google.android.material.bottomsheet.BottomSheetBehavior<View> sheet =
+                    com.google.android.material.bottomsheet.BottomSheetBehavior.from(holder);
+            if (sheet.getState()
+                    != com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN) {
+                sheet.setState(
+                        com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
+                return;
+            }
+        }
+        PantallaSuena.mostrar(activity);
     }
 
     private static TextView boton(final AppCompatActivity a, final String s) {

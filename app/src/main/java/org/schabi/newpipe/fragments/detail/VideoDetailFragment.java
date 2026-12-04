@@ -1042,12 +1042,13 @@ public final class VideoDetailFragment
 
     private void actualizarBotonMezcla() {
         final boolean mezclar = ModoRelacionados.mezclar(activity);
-        binding.detailControlsMix.setText(mezclar ? R.string.mix_on : R.string.mix_off);
-        final int color = mezclar
-                ? ThemeHelper.resolveColorFromAttr(activity, androidx.appcompat.R.attr.colorAccent)
-                : ThemeHelper.resolveColorFromAttr(activity, android.R.attr.textColorSecondary);
-        androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(
-                binding.detailControlsMix, android.content.res.ColorStateList.valueOf(color));
+        // mismo simbolo que el boton "Aleatorio" de Descargas; apagado se ve mas tenue
+        final android.text.SpannableString texto = new android.text.SpannableString(
+                "🔀\n" + getString(mezclar ? R.string.mix_on : R.string.mix_off));
+        texto.setSpan(new android.text.style.AbsoluteSizeSpan(20, true), 0, 2,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        binding.detailControlsMix.setText(texto);
+        binding.detailControlsMix.setAlpha(mezclar ? 1f : 0.55f);
     }
 
     public void scrollToTop() {

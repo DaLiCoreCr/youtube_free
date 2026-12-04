@@ -158,6 +158,11 @@
                             android:gravity="center"
                             android:paddingVertical="@dimen/detail_control_padding"
                             android:text="@string/controls_add_to_playlist_title"
+                            android:maxLines="1"
+                            app:autoSizeMaxTextSize="@dimen/detail_control_text_size"
+                            app:autoSizeMinTextSize="8sp"
+                            app:autoSizeStepGranularity="0.5sp"
+                            app:autoSizeTextType="uniform"
                             android:textSize="@dimen/detail_control_text_size" />
 
                         <org.schabi.newpipe.views.NewPipeTextView
@@ -174,6 +179,11 @@
                             android:gravity="center"
                             android:paddingVertical="@dimen/detail_control_padding"
                             android:text="@string/controls_background_title"
+                            android:maxLines="1"
+                            app:autoSizeMaxTextSize="@dimen/detail_control_text_size"
+                            app:autoSizeMinTextSize="8sp"
+                            app:autoSizeStepGranularity="0.5sp"
+                            app:autoSizeTextType="uniform"
                             android:textSize="@dimen/detail_control_text_size" />
 
                         <org.schabi.newpipe.views.NewPipeTextView
@@ -190,6 +200,11 @@
                             android:gravity="center"
                             android:paddingVertical="@dimen/detail_control_padding"
                             android:text="@string/controls_popup_title"
+                            android:maxLines="1"
+                            app:autoSizeMaxTextSize="@dimen/detail_control_text_size"
+                            app:autoSizeMinTextSize="8sp"
+                            app:autoSizeStepGranularity="0.5sp"
+                            app:autoSizeTextType="uniform"
                             android:textSize="@dimen/detail_control_text_size" />
 
                         <org.schabi.newpipe.views.NewPipeTextView
@@ -206,6 +221,11 @@
                             android:gravity="center"
                             android:paddingVertical="@dimen/detail_control_padding"
                             android:text="@string/download"
+                            android:maxLines="1"
+                            app:autoSizeMaxTextSize="@dimen/detail_control_text_size"
+                            app:autoSizeMinTextSize="8sp"
+                            app:autoSizeStepGranularity="0.5sp"
+                            app:autoSizeTextType="uniform"
                             android:textSize="@dimen/detail_control_text_size" />
 
                         <org.schabi.newpipe.views.NewPipeTextView
@@ -217,7 +237,6 @@
                             android:background="?attr/selectableItemBackgroundBorderless"
                             android:clickable="true"
                             android:contentDescription="@string/mix_toggle"
-                            android:drawableTop="@drawable/ic_shuffle"
                             android:focusable="true"
                             android:gravity="center"
                             android:paddingVertical="@dimen/detail_control_padding"

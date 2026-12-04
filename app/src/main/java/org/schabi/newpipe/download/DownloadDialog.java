@@ -658,8 +658,9 @@ public class DownloadDialog extends DialogFragment
                 ? View.VISIBLE : View.GONE);
 
         prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());
-        final String defaultMedia = prefs.getString(getString(R.string.last_used_download_type),
-                getString(R.string.last_download_type_video_key));
+        // youtube_free: es una app de musica; el dialogo abre siempre en "Audio" (se puede
+        // cambiar a video en ese momento) para que la descarga aparezca en el reproductor local
+        final String defaultMedia = getString(R.string.last_download_type_audio_key);
 
         if (isVideoStreamsAvailable
                 && (defaultMedia.equals(getString(R.string.last_download_type_video_key)))) {
