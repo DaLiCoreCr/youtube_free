@@ -125,4 +125,14 @@ public final class Fuente {
     public void pausar() {
         exo.pause();
     }
+
+    // Detiene por completo lo que suena y quita la notificacion.
+    public void cerrar(final android.content.Context ctx) {
+        exo.pause();
+        if (enLinea != null) {
+            PlayerHolder.getInstance().stopService();
+        } else {
+            ReproductorLocal.detener(ctx);
+        }
+    }
 }

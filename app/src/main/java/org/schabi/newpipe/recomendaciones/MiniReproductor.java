@@ -80,6 +80,16 @@ public final class MiniReproductor {
         final TextView siguiente = boton(activity, "⏭");
         fila.addView(pausa, new LinearLayout.LayoutParams((int) (52 * d), (int) (52 * d)));
         fila.addView(siguiente, new LinearLayout.LayoutParams((int) (52 * d), (int) (52 * d)));
+        final TextView cerrar = boton(activity, "✕");
+        cerrar.setTextSize(20);
+        fila.addView(cerrar, new LinearLayout.LayoutParams((int) (44 * d), (int) (52 * d)));
+        cerrar.setOnClickListener(v -> {
+            final Fuente f = Fuente.actual();
+            if (f != null) {
+                f.cerrar(activity);
+            }
+            caja.setVisibility(View.GONE);
+        });
 
         pausa.setOnClickListener(v -> {
             final Fuente f = Fuente.actual();
