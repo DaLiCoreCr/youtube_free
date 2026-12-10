@@ -18,12 +18,15 @@ import org.schabi.newpipe.R;
  * agranda un poco y muestra un borde blanco para saber donde esta el cursor.
  */
 public final class Foco {
-    private static final long CADA_MS = 300;
+    private static final long CADA_MS = 1000;
     private static boolean pendiente = false;
 
     private Foco() { }
 
     public static void instalar(final Activity activity) {
+        if (!CarpetaDescargas.esTv(activity)) {
+            return; // en el celular se usa el dedo: no hace falta recorrer todas las vistas
+        }
         final View raiz = activity.getWindow().getDecorView();
         final Handler handler = new Handler(Looper.getMainLooper());
         final ViewTreeObserver.OnGlobalLayoutListener escucha = () -> {
@@ -33,7 +36,11 @@ public final class Foco {
             pendiente = true;
             handler.postDelayed(() -> {
                 pendiente = false;
-                aplicar(raiz);
+                try {
+                    aplicar(raiz);
+                } catch (final RuntimeException e) {
+                    // el foco es solo ayuda visual: nunca debe tumbar la app
+                }
             }, CADA_MS);
         };
         raiz.getViewTreeObserver().addOnGlobalLayoutListener(escucha);
@@ -58,6 +65,14 @@ public final class Foco {
     }
 
     private static void alCambiar(final View v, final boolean tiene) {
+        try {
+            cambiar(v, tiene);
+        } catch (final RuntimeException e) {
+            // ver arriba
+        }
+    }
+
+    private static void cambiar(final View v, final boolean tiene) {
         v.animate().scaleX(tiene ? 1.06f : 1f).scaleY(tiene ? 1.06f : 1f).setDuration(90).start();
         if (Build.VERSION.SDK_INT >= 23) {
             if (tiene) {

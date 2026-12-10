@@ -567,6 +567,7 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         // youtube_free: carpeta de descargas automatica
         org.schabi.newpipe.recomendaciones.CarpetaDescargas.preparar(this);
+        org.schabi.newpipe.recomendaciones.RegistroErrores.mostrarSiHay(this);
         org.schabi.newpipe.recomendaciones.CarpetaDescargas.pedirPermisoSiHaceFalta(this);
         org.schabi.newpipe.recomendaciones.LimpiezaInstaladores.revisar(this);
         offerResumeSavedQueue();

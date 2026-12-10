@@ -80,6 +80,7 @@ import com.google.android.exoplayer2.text.CueGroup;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.trackselection.MappingTrackSelector;
 import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter;
+import com.google.android.exoplayer2.upstream.HttpDataSource;
 import com.google.android.exoplayer2.video.VideoSize;
 
 import org.schabi.newpipe.MainActivity;
@@ -238,6 +239,7 @@ public final class Player implements PlaybackListener, Listener {
      */
     private boolean isAudioOnly = false;
     private boolean isPrepared = false;
+    private Object lastRetried403Item = null;
 
     /*//////////////////////////////////////////////////////////////////////////
     // UIs, listeners and disposables
@@ -1567,8 +1569,20 @@ public final class Player implements PlaybackListener, Listener {
                 // switching to the buffering state
                 onBuffering();
                 break;
-            case ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE:
             case ERROR_CODE_IO_BAD_HTTP_STATUS:
+                // 403 de YouTube: la URL del stream suele haber expirado. Reintentar una vez
+                // recargando la cola (pide URLs nuevas) antes de saltar al siguiente.
+                if (es403(error)
+                        && playQueue != null && playQueue.getItem() != null
+                        && playQueue.getItem() != lastRetried403Item) {
+                    lastRetried403Item = playQueue.getItem();
+                    isCatchableException = true;
+                    setRecovery();
+                    reloadPlayQueueManager();
+                    break;
+                }
+                // fall through
+            case ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE:
             case ERROR_CODE_IO_FILE_NOT_FOUND:
             case ERROR_CODE_IO_NO_PERMISSION:
             case ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED:
@@ -1604,6 +1618,14 @@ public final class Player implements PlaybackListener, Listener {
         if (fragmentListener != null) {
             fragmentListener.onPlayerError(error, isCatchableException);
         }
+    }
+
+    private static boolean es403(@NonNull final PlaybackException error) {
+        final Throwable causa = error.getCause();
+        if (causa instanceof HttpDataSource.InvalidResponseCodeException) {
+            return ((HttpDataSource.InvalidResponseCodeException) causa).responseCode == 403;
+        }
+        return false;
     }
 
     private void createErrorNotification(@NonNull final PlaybackException error) {

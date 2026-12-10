@@ -95,12 +95,21 @@ public final class ReproductorLocal extends Service {
         }
         pendientes = new ArrayList<>(lista);
         indicePendiente = Math.max(0, Math.min(indice, lista.size() - 1));
-        ContextCompat.startForegroundService(ctx, new Intent(ctx, ReproductorLocal.class)
-                .setAction(ACCION_PLAY));
+        try {
+            ContextCompat.startForegroundService(ctx, new Intent(ctx, ReproductorLocal.class)
+                    .setAction(ACCION_PLAY));
+        } catch (final RuntimeException e) {
+            android.widget.Toast.makeText(ctx, "No se pudo iniciar la música: " + e.getMessage(),
+                    android.widget.Toast.LENGTH_LONG).show();
+        }
     }
 
     public static void detener(final Context ctx) {
-        ctx.startService(new Intent(ctx, ReproductorLocal.class).setAction(ACCION_CERRAR));
+        try {
+            ctx.startService(new Intent(ctx, ReproductorLocal.class).setAction(ACCION_CERRAR));
+        } catch (final RuntimeException e) {
+            // si no se pudo, no hay nada que cerrar
+        }
     }
 
     @Nullable
@@ -194,10 +203,14 @@ public final class ReproductorLocal extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
-        ServiceCompat.startForeground(this, ID_NOTIF, notificacion(),
-                Build.VERSION.SDK_INT >= 29
-                        ? android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-                        : 0);
+        try {
+            ServiceCompat.startForeground(this, ID_NOTIF, notificacion(),
+                    Build.VERSION.SDK_INT >= 29
+                            ? android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+                            : 0);
+        } catch (final RuntimeException e) {
+            // Sin notificacion (por ejemplo en algunas TV) la musica sigue sonando igual.
+        }
         return START_NOT_STICKY;
     }
 
@@ -252,7 +265,11 @@ public final class ReproductorLocal extends Service {
                 .setState(exo.getPlayWhenReady() ? PlaybackStateCompat.STATE_PLAYING
                         : PlaybackStateCompat.STATE_PAUSED, exo.getCurrentPosition(), 1f)
                 .build());
-        getSystemService(NotificationManager.class).notify(ID_NOTIF, notificacion());
+        try {
+            getSystemService(NotificationManager.class).notify(ID_NOTIF, notificacion());
+        } catch (final RuntimeException e) {
+            // sin notificacion, la musica sigue
+        }
     }
 
     @Override

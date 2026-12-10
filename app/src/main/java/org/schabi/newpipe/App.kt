@@ -79,6 +79,7 @@ open class App :
         super.onCreate()
 
         instance = this
+        org.schabi.newpipe.recomendaciones.RegistroErrores.instalar(this)
 
         if (ProcessPhoenix.isPhoenixProcess(this)) {
             Log.i(TAG, "This is a phoenix process! Aborting initialization of App[onCreate]")

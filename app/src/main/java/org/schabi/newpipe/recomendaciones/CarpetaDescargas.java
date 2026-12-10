@@ -80,8 +80,8 @@ public final class CarpetaDescargas {
 
     // Pide el permiso una vez por apertura de la app, con una explicacion clara.
     public static void pedirPermisoSiHaceFalta(final Activity activity) {
-        if (preguntado || permisoListo(activity)) {
-            return;
+        if (preguntado || permisoListo(activity) || esTv(activity)) {
+            return; // en la TV no hay pantalla de permisos: se usa la carpeta privada de la app
         }
         preguntado = true;
         new AlertDialog.Builder(activity)
@@ -94,19 +94,35 @@ public final class CarpetaDescargas {
                 .show();
     }
 
+    // Android TV / Google TV: no tiene las pantallas de permisos de archivos.
+    public static boolean esTv(final Context ctx) {
+        final android.app.UiModeManager um = (android.app.UiModeManager)
+                ctx.getSystemService(Context.UI_MODE_SERVICE);
+        return (um != null && um.getCurrentModeType()
+                == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION)
+                || ctx.getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK);
+    }
+
     private static void abrirPermiso(final Activity activity) {
-        if (Build.VERSION.SDK_INT >= 30) {
-            try {
-                activity.startActivity(new Intent(
-                        Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                        Uri.parse("package:" + activity.getPackageName())));
-            } catch (final Exception e) {
-                activity.startActivity(new Intent(
-                        Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                try {
+                    activity.startActivity(new Intent(
+                            Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                            Uri.parse("package:" + activity.getPackageName())));
+                } catch (final Exception e) {
+                    activity.startActivity(new Intent(
+                            Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+                }
+            } else {
+                ActivityCompat.requestPermissions(activity,
+                        new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 7003);
             }
-        } else {
-            ActivityCompat.requestPermissions(activity,
-                    new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 7003);
+        } catch (final Exception e) {
+            // Sin pantalla de permisos en este aparato: se sigue con la carpeta privada.
+            android.widget.Toast.makeText(activity,
+                    "Este aparato no permite dar ese permiso; se usa la carpeta de la app.",
+                    android.widget.Toast.LENGTH_LONG).show();
         }
     }
 }

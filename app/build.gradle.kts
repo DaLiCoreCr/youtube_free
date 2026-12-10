@@ -59,7 +59,16 @@ configure<ApplicationExtension> {
 
     buildTypes {
         debug {
-            isDebuggable = true
+            // youtube_free: el APK que se instala en celular y TV va optimizado (no "debuggable"
+            // y con R8); en una TV con procesador modesto la version de depuracion es muy lenta.
+            // Se sigue firmando con la llave debug para poder actualizar sobre lo instalado.
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
 
             // suffix the app id and the app name with git branch name
             // youtube_free: sin sufijos, mismo id y nombre que defaultConfig

@@ -4,5 +4,12 @@
 
     <application
         android:name=".DebugApp"
-        tools:replace="android:name" />
+        tools:replace="android:name">
+        <!-- youtube_free: el APK va como no debuggable; LeakCanary se niega a instalarse asi y
+             cierra la app al abrir, por eso se quita su instalador automatico. -->
+        <provider
+            android:name="leakcanary.internal.MainProcessAppWatcherInstaller"
+            android:authorities="${applicationId}.leakcanary-installer"
+            tools:node="remove" />
+    </application>
 </manifest>

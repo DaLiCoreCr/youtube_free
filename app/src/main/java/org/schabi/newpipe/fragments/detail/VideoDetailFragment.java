@@ -1059,6 +1059,9 @@ public final class VideoDetailFragment
     }
 
     private void actualizarBotonMezcla() {
+        if (binding == null || binding.detailControlsMix == null) {
+            return; // el diseno de TV / pantalla grande no tiene este boton
+        }
         final boolean mezclar = ModoRelacionados.mezclar(activity);
         // mismo simbolo que el boton "Aleatorio" de Descargas; apagado se ve mas tenue
         final android.text.SpannableString texto = new android.text.SpannableString(
@@ -2540,8 +2543,15 @@ public final class VideoDetailFragment
         binding.overlayLayout.setAlpha(Math.min(MAX_OVERLAY_ALPHA, 1 - slideOffset));
         // These numbers are not special. They just do a cool transition
         // youtube_free: el video ya no esta dentro del AppBar; se mueve todo el bloque
-        binding.detailPinnedWrapper.setTranslationY(
-                -binding.detailThumbnailImageView.getHeight() * 2 * (1 - slideOffset) / 3);
+        final float desplazamiento =
+                -binding.detailThumbnailImageView.getHeight() * 2 * (1 - slideOffset) / 3;
+        if (binding.detailPinnedWrapper != null) {
+            binding.detailPinnedWrapper.setTranslationY(desplazamiento);
+        } else {
+            // diseno de TV / pantalla grande: el video sigue dentro del AppBar (como NewPipe)
+            behavior.setTopAndBottomOffset((int) desplazamiento);
+            appBar.requestLayout();
+        }
     }
 
     private void setOverlayElementsClickable(final boolean enable) {
