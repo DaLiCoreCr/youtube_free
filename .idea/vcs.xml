@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="VcsDirectoryMappings">
+    <mapping directory="" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/newpipe" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/smarttube" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/smarttube/MediaServiceCore" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/smarttube/MediaServiceCore/SharedModules" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/smarttube/SharedModules" vcs="Git" />
+  </component>
+</project>
